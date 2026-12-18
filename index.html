@@ -830,7 +830,7 @@
 
   const cv = document.createElement('canvas');
   cv.className = 'mot-coeur cache';
-  cv.style.touchAction = 'none';
+  cv.style.touchAction = 'none'; cv.style.display = 'none';
   document.head.insertAdjacentHTML('beforeend', '<style>.scene canvas.plein{position:fixed;inset:0;margin:0;max-width:none;z-index:3;border-radius:0}body.sapin-plein{overflow:hidden}body.sapin-plein .compteur{display:none}body.sapin-plein main{padding-top:0;padding-bottom:0}body.sapin-plein .message{animation:none;transform:none}body.sapin-plein .flotte{display:none}</style>');
   cv.setAttribute('role', 'img');
   cv.setAttribute('aria-label', 'Sapin de Noël en 3D avec trois cadeaux');
@@ -1110,12 +1110,12 @@
     ['mot', 'langues', 'cadeau', 'cadeauUi'].forEach(id => document.getElementById(id).classList.add('cache'));
     document.getElementById('fond').classList.remove('on');
     document.body.classList.remove('violet');
-    cv.classList.remove('cache'); cv.classList.add('plein'); document.body.classList.add('sapin-plein');
+    cv.style.display = ''; cv.classList.remove('cache'); cv.classList.add('plein'); document.body.classList.add('sapin-plein');
     taille();
     if (!tourne) { tourne = true; dessiner(); }
   });
   bascule.querySelectorAll('button').forEach(b => {
-    if (b !== bouton) b.addEventListener('click', () => { cv.classList.add('cache'); cv.classList.remove('plein'); document.body.classList.remove('sapin-plein'); bouton.classList.remove('actif'); });
+    if (b !== bouton) b.addEventListener('click', () => { cv.classList.add('cache'); cv.style.display = 'none'; cv.classList.remove('plein'); document.body.classList.remove('sapin-plein'); bouton.classList.remove('actif'); });
   });
   addEventListener('resize', () => { if (vueCoeur === 'sapin') taille(); });
 })();
@@ -1192,16 +1192,22 @@
   .suivant { position: fixed; bottom: .8rem; right: 7.6rem; z-index: 6; display: none; background: rgba(255,255,255,.08); border: 1px solid rgba(255,179,209,.35);
     color: var(--rose-clair); font: inherit; padding: .45rem .8rem; border-radius: 999px; cursor: pointer; }
   .ouvert .suivant.on { display: block; }
+  .volume { position: fixed; bottom: 1.1rem; right: 14.2rem; width: 90px; z-index: 6; display: none; accent-color: #ff4f9a; }
+  .ouvert .volume { display: block; }
 </style>
 <script id="module-musique">
 (() => {
   // ✏️ TA PLAYLIST : ajoute les fichiers .mp3 du dépôt, dans l'ordre. Le premier est lancé à l'ouverture.
-  const PLAYLIST = ['musique.mp3'
-    // , 'musique2.mp3'
-    // , 'musique3.mp3'
-  ];
+  const PLAYLIST = ['musique.mp3', 'musique1.mp3', 'musique2.mp3'];
   const audio = document.getElementById('musique'), n = PLAYLIST.length;
   audio.loop = n === 1;
+  let v = 0.6;                                          // volume mémorisé d'une visite à l'autre
+  try { const m = parseFloat(localStorage.getItem('volume')); if (!isNaN(m)) v = Math.min(1, Math.max(0, m)); } catch (e) {}
+  const vol = document.createElement('input');
+  vol.type = 'range'; vol.min = 0; vol.max = 1; vol.step = 0.05; vol.value = v; vol.className = 'volume'; vol.setAttribute('aria-label', 'Volume');
+  vol.oninput = () => { audio.volume = +vol.value; try { localStorage.setItem('volume', vol.value); } catch (e) {} };
+  document.body.appendChild(vol); audio.volume = v;
+  document.getElementById('ouvrir').addEventListener('click', () => { audio.volume = +vol.value; });   // le site remettait 60 % à l'ouverture
   if (n < 2) return;
   let i = 0, rates = 0;
   const jouer = k => { i = (k + n) % n; audio.src = PLAYLIST[i]; audio.play().catch(() => {}); };
